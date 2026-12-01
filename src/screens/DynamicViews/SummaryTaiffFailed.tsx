@@ -24,8 +24,13 @@ export const SummaryTaiffFailed = () => {
         )
     }
 
+    // EDIT is not among the actions the API offers on this route (DISCONNECT, RECONNECT, CLOSE),
+    // and pressing it here showed an error. Offer it only when the API lists it.
+    const canEdit = (action.actions as string[] | undefined)?.includes('EDIT') ?? false;
+
+    // The primary button: it clears the broken connection so the person can connect again.
     const handleDisconnect = () => {
-        // Embedded, Cancel returns to the app, which offers Try again and its own tariff list.
+        // Embedded, Start again returns to the app, which offers Try again and its own tariff list.
         if (postToHost({ action: 'close', outcome: 'cancelled', fp_cot: action.connect_token })) {
             return;
         }
@@ -45,25 +50,21 @@ export const SummaryTaiffFailed = () => {
             noValidate
             footer={
                 <FooterActions variant={'secondary'} transparent={false}>
-                    <ButtonBig
-                        label={'Cancel'}
-                        type='button'
-                        variant={'link'}
-                        size={'small'}
-                        onClick={handleDisconnect}
-                    />
-                    <ButtonBig label={'Start again'} type='button' size={'small'} onClick={handleEdit} />
+                    {canEdit && (
+                        <ButtonBig label={'Edit tariff'} type='button' variant={'link'} size={'small'} onClick={handleEdit} />
+                    )}
+                    <ButtonBig label={'Start again'} type='button' size={'small'} onClick={handleDisconnect} />
                 </FooterActions>
             }>
-            <MainHeading text='Tariff connection failed' />
+            <MainHeading text='Reconnect your tariff' />
             <Box mt={16} rg={24} pb={30} d={'column'} f={1} ai={'center'} jc={'space-between'}>
                 <InfoMessage severity={'error'}>
                     <Box pb={30} jc={'center'} d={'row'}>
                         <CloudOffIcon color={'var(--color-fill-red)'} width={40} height={40} />
                     </Box>
                     <Typography color='black' variant='button__forms24_book'>
-                        Connection failed. We are unable to retrieve your tariff. <br /><br />
-                        Please disconnect it using the link below and try again.
+                        We've lost the connection to your tariff, so we can't get your prices. <br /><br />
+                        Tap Start again to connect it again.
                     </Typography>
                 </InfoMessage>
             </Box>
