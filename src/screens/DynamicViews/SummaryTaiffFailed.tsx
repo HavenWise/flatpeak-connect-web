@@ -13,24 +13,11 @@ import { postToHost } from '../../shared/lib/host.ts';
 export const SummaryTaiffFailed = () => {
     const { action, proceed } = useConnect<'tariff_connection_failed'>();
 
-    const handleEdit = () => {
-        proceed(
-            submitAction({
-                route: action.route,
-                type: 'submit',
-                connect_token: action.connect_token,
-                action: 'EDIT',
-            })
-        )
-    }
-
-    // EDIT is not among the actions the API offers on this route (DISCONNECT, RECONNECT, CLOSE),
-    // and pressing it here showed an error. Offer it only when the API lists it.
-    const canEdit = (action.actions as string[] | undefined)?.includes('EDIT') ?? false;
-
-    // The primary button: it clears the broken connection so the person can connect again.
-    const handleDisconnect = () => {
-        // Embedded, Start again returns to the app, which offers Try again and its own tariff list.
+    // Start again does what the old underlined Cancel did, the path that has fixed this for
+    // customers: in the app (hw_host=2) it hands back to the app's tariff screen, elsewhere it
+    // submits DISCONNECT. The API also offers EDIT here (2025-09-14.anode), but pressing it
+    // showed people an error, so it is no longer offered on this page.
+    const handleStartAgain = () => {
         if (postToHost({ action: 'close', outcome: 'cancelled', fp_cot: action.connect_token })) {
             return;
         }
@@ -50,10 +37,7 @@ export const SummaryTaiffFailed = () => {
             noValidate
             footer={
                 <FooterActions variant={'secondary'} transparent={false}>
-                    {canEdit && (
-                        <ButtonBig label={'Edit tariff'} type='button' variant={'link'} size={'small'} onClick={handleEdit} />
-                    )}
-                    <ButtonBig label={'Start again'} type='button' size={'small'} onClick={handleDisconnect} />
+                    <ButtonBig label={'Start again'} type='button' size={'small'} onClick={handleStartAgain} />
                 </FooterActions>
             }>
             <MainHeading text='Reconnect your tariff' />

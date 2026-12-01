@@ -91,7 +91,8 @@ export type SubmitRouteKey = keyof SubmitRouteMapping;
 interface RouteActionsMapping {
     tariff_connection_pending: "DISCONNECT" | "DISMISS_DIRECT" | "CLOSE";
     tariff_summary: "EDIT" | "DISCONNECT" | "WRONG_TARIFF" | "BACK" | "CLOSE";
-    tariff_connection_failed: "DISCONNECT" | "RECONNECT" | "CLOSE";
+    // 2025-09-14.anode release notes: RECONNECT was removed from this route, EDIT and DISCONNECT added.
+    tariff_connection_failed: "EDIT" | "DISCONNECT" | "BACK" | "CLOSE";
     tariff_select: "TARIFF_MISSING" | "ADDRESS_CHANGE" | "BACK" | "CLOSE";
     provider_select: "PROVIDER_MISSING" | "ADDRESS_CHANGE" | "BACK" | "CLOSE";
     provider_name_capture: "ADDRESS_CHANGE" | "BACK" | "CLOSE";
